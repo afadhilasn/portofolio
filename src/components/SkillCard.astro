@@ -1,0 +1,30 @@
+---
+interface Props {
+  name: string;
+  isPrimary: boolean;
+}
+
+const { name, isPrimary } = Astro.props;
+---
+
+<div
+  class:list={[
+    "group relative rounded-xl p-5 transition-transform duration-300 ease-out hover:-translate-y-1",
+    "bg-white dark:bg-gray-800 shadow-md hover:shadow-lg",
+    isPrimary
+      ? "border-2 border-blue-500 dark:border-blue-400"
+      : "border border-gray-200 dark:border-gray-700",
+  ]}
+>
+  <!-- Primary badge -->
+  {isPrimary && (
+    <span class="absolute -top-2.5 right-3 bg-blue-500 dark:bg-blue-400 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+      Utama
+    </span>
+  )}
+
+  <!-- Skill name -->
+  <h3 class="text-base font-semibold text-gray-900 dark:text-white text-center">
+    {name}
+  </h3>
+</div>

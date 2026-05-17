@@ -1,0 +1,35 @@
+---
+import { projects } from '../data/projects';
+import ProjectCard from './ProjectCard.astro';
+import ProjectFilter from './ProjectFilter.astro';
+---
+
+<section id="proyek" class="py-20 bg-white dark:bg-gray-900 fade-in-section">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Section heading -->
+    <h2 class="text-2xl md:text-3xl lg:text-4xl font-bold text-center text-gray-900 dark:text-white mb-4">
+      Proyek Portofolio
+    </h2>
+    <p class="text-center text-gray-500 dark:text-gray-400 mb-12 max-w-2xl mx-auto">
+      Beberapa proyek yang telah saya kerjakan, mulai dari platform e-commerce hingga API backend.
+    </p>
+
+    <!-- Filter -->
+    <ProjectFilter />
+
+    <!-- Project cards grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+      {projects.map((project) => (
+        <ProjectCard
+          title={project.title}
+          description={project.description}
+          thumbnailUrl={project.thumbnailUrl}
+          thumbnailAlt={project.thumbnailAlt}
+          liveUrl={project.liveUrl}
+          technologies={project.technologies}
+          role={project.role}
+        />
+      ))}
+    </div>
+  </div>
+</section>

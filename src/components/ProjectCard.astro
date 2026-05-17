@@ -1,0 +1,64 @@
+---
+interface Props {
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  thumbnailAlt: string;
+  liveUrl: string;
+  technologies: string[];
+  role: string;
+}
+
+const { title, description, thumbnailUrl, thumbnailAlt, liveUrl, technologies, role } = Astro.props;
+---
+
+<a
+  href={liveUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="project-card group block rounded-xl overflow-hidden bg-white dark:bg-gray-800 shadow-md border border-gray-200 dark:border-gray-700 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+  data-technologies={technologies.join(",")}
+>
+  <!-- Thumbnail -->
+  <div class="relative overflow-hidden aspect-video bg-gray-100 dark:bg-gray-700">
+    <img
+      src={thumbnailUrl}
+      alt={thumbnailAlt}
+      loading="lazy"
+      width="600"
+      height="338"
+      class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105"
+    />
+    <!-- Role badge -->
+    <span
+      class:list={[
+        "absolute top-3 right-3 text-xs font-semibold px-2.5 py-1 rounded-full",
+        role === "Full-Stack"
+          ? "bg-blue-500 text-white"
+          : "bg-green-500 text-white",
+      ]}
+    >
+      {role}
+    </span>
+  </div>
+
+  <!-- Content -->
+  <div class="p-5">
+    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-200">
+      {title}
+    </h3>
+
+    <p class="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-4 line-clamp-3">
+      {description}
+    </p>
+
+    <!-- Technology tags -->
+    <div class="flex flex-wrap gap-2">
+      {technologies.map((tech) => (
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+          {tech}
+        </span>
+      ))}
+    </div>
+  </div>
+</a>

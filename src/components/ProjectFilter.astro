@@ -1,0 +1,79 @@
+---
+const filters = ["Semua", "Laravel", "Go", "Full-Stack"];
+---
+
+<div class="flex flex-wrap justify-center gap-3 mb-10">
+  {filters.map((filter) => (
+    <button
+      type="button"
+      class:list={[
+        "project-filter-btn px-4 py-2 text-sm font-medium rounded-full border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900",
+        filter === "Semua"
+          ? "bg-blue-500 text-white border-blue-500 dark:bg-blue-600 dark:border-blue-600"
+          : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700",
+      ]}
+      data-filter={filter}
+      aria-pressed={filter === "Semua" ? "true" : "false"}
+    >
+      {filter}
+    </button>
+  ))}
+</div>
+
+<script>
+  function initProjectFilter() {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.project-filter-btn');
+    const cards = document.querySelectorAll<HTMLElement>('.project-card');
+
+    // Active button styles
+    const activeClasses = ['bg-blue-500', 'text-white', 'border-blue-500', 'dark:bg-blue-600', 'dark:border-blue-600'];
+    const inactiveClasses = ['bg-white', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300', 'border-gray-300', 'dark:border-gray-600', 'hover:bg-gray-100', 'dark:hover:bg-gray-700'];
+
+    function setActiveButton(activeBtn: HTMLButtonElement) {
+      buttons.forEach((btn) => {
+        btn.classList.remove(...activeClasses);
+        btn.classList.add(...inactiveClasses);
+        btn.setAttribute('aria-pressed', 'false');
+      });
+      activeBtn.classList.remove(...inactiveClasses);
+      activeBtn.classList.add(...activeClasses);
+      activeBtn.setAttribute('aria-pressed', 'true');
+    }
+
+    function filterCards(filter: string) {
+      cards.forEach((card) => {
+        const techs = card.getAttribute('data-technologies') || '';
+        const techList = techs.split(',');
+
+        if (filter === 'Semua' || techList.includes(filter)) {
+          card.style.display = '';
+          card.style.opacity = '1';
+          card.style.transform = '';
+        } else {
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.95)';
+          // Hide after transition completes
+          setTimeout(() => {
+            if (card.style.opacity === '0') {
+              card.style.display = 'none';
+            }
+          }, 200);
+        }
+      });
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter') || 'Semua';
+        setActiveButton(btn);
+        filterCards(filter);
+      });
+    });
+  }
+
+  // Run on initial load
+  initProjectFilter();
+
+  // Re-run after Astro page transitions (View Transitions)
+  document.addEventListener('astro:after-swap', initProjectFilter);
+</script>

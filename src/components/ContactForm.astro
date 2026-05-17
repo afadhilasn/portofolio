@@ -1,0 +1,236 @@
+---
+// ContactForm.astro — interactive form with client-side validation and EmailJS integration
+---
+
+<form id="contact-form" class="space-y-6" novalidate>
+  <!-- Nama -->
+  <div>
+    <label for="contact-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+      Nama
+    </label>
+    <input
+      type="text"
+      id="contact-name"
+      name="name"
+      aria-label="Nama lengkap"
+      aria-describedby="name-error"
+      autocomplete="name"
+      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+      placeholder="Masukkan nama Anda"
+    />
+    <p id="name-error" class="mt-1 text-sm text-red-600 dark:text-red-400 hidden" role="alert"></p>
+  </div>
+
+  <!-- Email -->
+  <div>
+    <label for="contact-email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+      Email
+    </label>
+    <input
+      type="email"
+      id="contact-email"
+      name="email"
+      aria-label="Alamat email"
+      aria-describedby="email-error"
+      autocomplete="email"
+      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+      placeholder="Masukkan email Anda"
+    />
+    <p id="email-error" class="mt-1 text-sm text-red-600 dark:text-red-400 hidden" role="alert"></p>
+  </div>
+
+  <!-- Subjek -->
+  <div>
+    <label for="contact-subject" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+      Subjek
+    </label>
+    <input
+      type="text"
+      id="contact-subject"
+      name="subject"
+      aria-label="Subjek pesan"
+      aria-describedby="subject-error"
+      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+      placeholder="Masukkan subjek pesan"
+    />
+    <p id="subject-error" class="mt-1 text-sm text-red-600 dark:text-red-400 hidden" role="alert"></p>
+  </div>
+
+  <!-- Pesan -->
+  <div>
+    <label for="contact-message" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+      Pesan
+    </label>
+    <textarea
+      id="contact-message"
+      name="message"
+      rows="5"
+      aria-label="Isi pesan"
+      aria-describedby="message-error"
+      class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2.5 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200 resize-vertical"
+      placeholder="Tulis pesan Anda di sini..."
+    ></textarea>
+    <p id="message-error" class="mt-1 text-sm text-red-600 dark:text-red-400 hidden" role="alert"></p>
+  </div>
+
+  <!-- Submit button -->
+  <button
+    type="submit"
+    id="contact-submit"
+    class="w-full inline-flex items-center justify-center px-6 py-3 rounded-lg bg-blue-600 text-white font-semibold text-base hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+  >
+    <span id="submit-text">Kirim Pesan</span>
+    <svg id="submit-spinner" class="hidden ml-2 w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+    </svg>
+  </button>
+
+  <!-- Success message -->
+  <div id="form-success" class="hidden rounded-lg bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 p-4" role="status">
+    <p class="text-sm text-green-700 dark:text-green-300 font-medium">
+      ✓ Pesan berhasil dikirim! Terima kasih telah menghubungi saya.
+    </p>
+  </div>
+
+  <!-- Error message -->
+  <div id="form-error" class="hidden rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 p-4" role="alert">
+    <p id="form-error-text" class="text-sm text-red-700 dark:text-red-300 font-medium"></p>
+    <p class="text-sm text-red-600 dark:text-red-400 mt-2">
+      Anda juga dapat menghubungi saya langsung via email di
+      <a href="mailto:work.afadhilasn@gmail.com" class="underline font-medium hover:text-red-800 dark:hover:text-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:rounded-sm">work.afadhilasn@gmail.com</a>
+    </p>
+  </div>
+</form>
+
+<script>
+  import { validateContactForm } from '../utils/validation';
+  import { sendEmail } from '../utils/emailService';
+  import type { EmailServiceConfig } from '../utils/emailService';
+
+  function initContactForm() {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (!form) return;
+
+    const nameInput = document.getElementById('contact-name') as HTMLInputElement;
+    const emailInput = document.getElementById('contact-email') as HTMLInputElement;
+    const subjectInput = document.getElementById('contact-subject') as HTMLInputElement;
+    const messageInput = document.getElementById('contact-message') as HTMLTextAreaElement;
+    const submitBtn = document.getElementById('contact-submit') as HTMLButtonElement;
+    const submitText = document.getElementById('submit-text') as HTMLSpanElement;
+    const submitSpinner = document.getElementById('submit-spinner') as HTMLElement;
+    const successDiv = document.getElementById('form-success') as HTMLElement;
+    const errorDiv = document.getElementById('form-error') as HTMLElement;
+    const errorText = document.getElementById('form-error-text') as HTMLElement;
+
+    const fieldErrorMap: Record<string, { input: HTMLInputElement | HTMLTextAreaElement; errorEl: HTMLElement }> = {
+      name: { input: nameInput, errorEl: document.getElementById('name-error')! },
+      email: { input: emailInput, errorEl: document.getElementById('email-error')! },
+      subject: { input: subjectInput, errorEl: document.getElementById('subject-error')! },
+      message: { input: messageInput, errorEl: document.getElementById('message-error')! },
+    };
+
+    // EmailJS configuration — replace with your own keys
+    const emailConfig: EmailServiceConfig = {
+      serviceId: 'YOUR_SERVICE_ID',
+      templateId: 'YOUR_TEMPLATE_ID',
+      publicKey: 'YOUR_PUBLIC_KEY',
+    };
+
+    function clearErrors() {
+      for (const key of Object.keys(fieldErrorMap)) {
+        const { input, errorEl } = fieldErrorMap[key];
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        input.classList.remove('border-red-500', 'dark:border-red-500');
+      }
+      successDiv.classList.add('hidden');
+      errorDiv.classList.add('hidden');
+    }
+
+    function showFieldErrors(errors: { field: string; message: string }[]) {
+      for (const err of errors) {
+        const entry = fieldErrorMap[err.field];
+        if (entry) {
+          entry.errorEl.textContent = err.message;
+          entry.errorEl.classList.remove('hidden');
+          entry.input.classList.add('border-red-500', 'dark:border-red-500');
+        }
+      }
+    }
+
+    function setLoading(loading: boolean) {
+      submitBtn.disabled = loading;
+      if (loading) {
+        submitText.textContent = 'Mengirim...';
+        submitSpinner.classList.remove('hidden');
+      } else {
+        submitText.textContent = 'Kirim Pesan';
+        submitSpinner.classList.add('hidden');
+      }
+    }
+
+    function startCooldown() {
+      submitBtn.disabled = true;
+      let seconds = 30;
+      submitText.textContent = `Tunggu ${seconds} detik...`;
+
+      const interval = setInterval(() => {
+        seconds--;
+        if (seconds <= 0) {
+          clearInterval(interval);
+          submitBtn.disabled = false;
+          submitText.textContent = 'Kirim Pesan';
+        } else {
+          submitText.textContent = `Tunggu ${seconds} detik...`;
+        }
+      }, 1000);
+    }
+
+    form.addEventListener('submit', async (e: Event) => {
+      e.preventDefault();
+      clearErrors();
+
+      const formData = {
+        name: nameInput.value,
+        email: emailInput.value,
+        subject: subjectInput.value,
+        message: messageInput.value,
+      };
+
+      // Validate
+      const validation = validateContactForm(formData);
+      if (!validation.isValid) {
+        showFieldErrors(validation.errors);
+        return;
+      }
+
+      // Send email
+      setLoading(true);
+
+      try {
+        const result = await sendEmail(emailConfig, formData);
+
+        if (result.success) {
+          successDiv.classList.remove('hidden');
+          form.reset();
+          startCooldown();
+        } else {
+          errorText.textContent = result.message;
+          errorDiv.classList.remove('hidden');
+        }
+      } catch {
+        errorText.textContent = 'Gagal mengirim pesan. Silakan coba lagi atau hubungi langsung via email.';
+        errorDiv.classList.remove('hidden');
+      } finally {
+        setLoading(false);
+      }
+    });
+  }
+
+  // Run on initial load
+  initContactForm();
+
+  // Re-run after Astro page transitions
+  document.addEventListener('astro:after-swap', initContactForm);
+</script>

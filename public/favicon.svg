@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="60" fill="#2563EB" />
+  <!-- Left bracket < -->
+  <path d="M56 40L32 64L56 88" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Right bracket > -->
+  <path d="M72 40L96 64L72 88" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Forward slash / -->
+  <path d="M70 32L58 96" stroke="white" stroke-width="5" stroke-linecap="round" opacity="0.6" />
+  <style>
+    circle { fill: #2563EB; }
+    @media (prefers-color-scheme: dark) {
+      circle { fill: #3B82F6; }
+    }
+  </style>
+</svg>

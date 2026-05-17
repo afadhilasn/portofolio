@@ -1,0 +1,83 @@
+---
+interface Props {
+  company: string;
+  position: string;
+  startDate: string;
+  endDate: string | null;
+  description: string;
+  technologies: string[];
+}
+
+const { company, position, startDate, endDate, description, technologies } = Astro.props;
+
+/**
+ * Format a "YYYY-MM" date string to a readable format like "Mar 2023".
+ */
+function formatDate(dateStr: string): string {
+  const [year, month] = dateStr.split('-');
+  const monthNames = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+  ];
+  const monthIndex = parseInt(month, 10) - 1;
+  return `${monthNames[monthIndex]} ${year}`;
+}
+
+const formattedStart = formatDate(startDate);
+const formattedEnd = endDate ? formatDate(endDate) : 'Sekarang';
+const period = `${formattedStart} - ${formattedEnd}`;
+const isCurrent = endDate === null;
+---
+
+<div class="relative pl-8 md:pl-10 pb-10 last:pb-0 group">
+  <!-- Timeline dot -->
+  <div
+    class:list={[
+      "absolute left-0 top-1 w-4 h-4 rounded-full border-2 z-10",
+      isCurrent
+        ? "bg-blue-500 border-blue-500 dark:bg-blue-400 dark:border-blue-400"
+        : "bg-white dark:bg-gray-900 border-gray-300 dark:border-gray-600",
+    ]}
+  />
+
+  <!-- Card -->
+  <div class="rounded-xl p-5 bg-white dark:bg-gray-800 shadow-md border border-gray-200 dark:border-gray-700 transition-transform duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg">
+    <!-- Period -->
+    <span
+      class:list={[
+        "inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full mb-3",
+        isCurrent
+          ? "bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300"
+          : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400",
+      ]}
+    >
+      {period}
+    </span>
+
+    <!-- Position -->
+    <h3 class="text-base md:text-lg font-semibold text-gray-900 dark:text-white">
+      {position}
+    </h3>
+
+    <!-- Company -->
+    <p class="text-sm text-blue-600 dark:text-blue-400 font-medium mt-0.5">
+      {company}
+    </p>
+
+    <!-- Description -->
+    <p class="text-sm text-gray-600 dark:text-gray-400 mt-3 leading-relaxed">
+      {description}
+    </p>
+
+    <!-- Technology tags -->
+    {technologies.length > 0 && (
+      <div class="flex flex-wrap gap-1.5 mt-4">
+        {technologies.map((tech) => (
+          <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+            {tech}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+</div>

@@ -1,0 +1,5 @@
+# robots.txt for Portfolio Website
+User-agent: *
+Allow: /
+
+Sitemap: https://afadhilasn.dev/sitemap.xml
